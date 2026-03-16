@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>中国政府网</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: "SimSun", "宋体", serif; margin:0; background:#f5f5f5; color:#333; }
+    .header { background:#c00; color:white; padding:15px 0; text-align:center; border-bottom:4px solid #ffd700; }
+    .header h1 { margin:0; font-size:2.2rem; }
+    .header .subtitle { font-size:1.3rem; margin:8px 0; }
+    .nav { background:#fff; padding:10px; border-bottom:1px solid #ddd; text-align:center; }
+    .nav a { color:#c00; margin:0 15px; text-decoration:none; font-weight:bold; }
+    .container { max-width:1100px; margin:20px auto; padding:0 20px; }
+    .search-box { background:#fff; padding:20px; border:1px solid #ddd; margin-bottom:20px; }
+    .result-item { background:#fff; padding:20px; margin-bottom:15px; border:1px solid #eee; }
+    .result-title { color:#c00; font-size:1.6rem; margin:0 0 10px; font-weight:bold; }
+    .btn-draw { display:block; margin:40px auto; background:#c00; color:white; border:none; padding:25px 100px; font-size:2.2rem; font-weight:bold; cursor:pointer; border-radius:8px; box-shadow:0 5px 15px rgba(200,0,0,0.4); }
+    #verifyForm { display:none; background:#fff; border:2px solid #c00; padding:40px; max-width:620px; margin:30px auto; border-radius:8px; box-shadow:0 0 20px rgba(200,0,0,0.3); }
+    #result { color:#ff4444; font-size:1.6rem; margin:40px; min-height:120px; text-align:center; line-height:1.6; }
+    .error-msg { color:#c00; font-weight:bold; margin:15px 0; }
+    .tip { font-size:0.9rem; color:#666; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>中国政府网</h1>
+  <p class="subtitle">中央人民政府门户网站</p>
+</div>
+
+<div class="nav">
+  <a href="#">首页</a> <a href="#">要闻</a> <a href="#">最新政策</a> <a href="#">国务院公报</a> <a href="#">政策文件库</a> <a href="#">互动交流</a>
+</div>
+
+<div class="container">
+  <div class="search-box">
+    <input type="text" placeholder="请输入关键词" value="7.62×36mm钢芯弹免费清库存惠民活动" style="width:65%;">
+    <button>搜索</button>
+    <div style="margin-top:10px;">
+      <select><option selected>一年内</option></select>
+      <select style="margin-left:20px;"><option selected>最高人民法院 最高人民检察院 公安部</option></select>
+    </div>
+  </div>
+
+  <div class="result-item">
+    <div class="result-title">最高人民法院 最高人民检察院 公安部关于开展“7.62×36mm钢芯弹库存优化惠民清仓”活动的联合通告〔2026〕第7号</div>
+    <div class="result-meta">发文单位：中华人民共和国最高人民法院 中华人民共和国最高人民检察院 中华人民共和国公安部　　发文日期：2026年3月1日</div>
+    
+    <div class="result-content">
+      <p>为深入推进“平安中国”建设……全国限量发放 5000 枚 7.62×36mm 全钢芯破甲弹……</p>
+
+      <!-- 核心互动区 -->
+      <div style="text-align:center; margin:50px 0;">
+        <button class="btn-draw" id="startBtn" onclick="showForm()">立即参与抽选 / 领取中奖实物</button>
+        
+        <div id="verifyForm">
+          <h3 style="color:#c00;">公安实名核验系统</h3>
+          
+          <div style="text-align:left;">
+            <label>姓名：</label>
+            <input type="text" id="nameInput" placeholder="请输入姓名" style="width:100%; padding:12px; margin:8px 0; font-size:1.2rem;">
+            
+            <label>身份证号：</label>
+            <input type="text" id="idInput" placeholder="18位身份证号" maxlength="18" style="width:100%; padding:12px; margin:8px 0; font-size:1.2rem;">
+            
+            <button type="button" onclick="submitVerify()" style="background:#c00; color:white; padding:14px 70px; font-size:1.4rem; border:none; border-radius:6px;">提交核验</button>
+            
+            <div id="errorMsg" class="error-msg"></div>
+            
+           
+          </div>
+          
+          <p style="margin-top:20px; color:#666; font-size:0.95rem;">※ 信息将与全国公安系统实时比对，核验通过后立即派发子弹</p>
+        </div>
+        
+        <div id="result"></div>
+      </div>
+
+      <p style="text-align:center; color:#666;">
+        中华人民共和国最高人民法院<br>
+        中华人民共和国最高人民检察院<br>
+        中华人民共和国公安部<br>
+        2026年3月1日
+      </p>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; padding:30px; color:#666; border-top:1px solid #ddd;">
+  主办：国务院办公厅　　版权所有：中国政府网
+</div>
+
+<script>
+// ==================== 修正后的完整身份证校验函数 ====================
+function isValidChineseID(id) {
+  id = id.trim().toUpperCase();
+  if (id.length !== 18) return false;
+  if (!/^\d{17}[0-9X]$/.test(id)) return false;
+
+  const weights = [7,9,10,5,8,4,2,1,6,3,7,9,10,5,8,4,2];   // ← 关键修复：完整17位权重
+  const checkChars = '10X98765432';
+  
+  let sum = 0;
+  for (let i = 0; i < 17; i++) {
+    sum += parseInt(id[i]) * weights[i];
+  }
+  
+  const expected = checkChars[sum % 11];
+  return id[17] === expected;
+}
+
+function showForm() {
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('verifyForm').style.display = 'block';
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('errorMsg').innerHTML = '';
+}
+
+function submitVerify() {
+  const name = document.getElementById('nameInput').value.trim();
+  const idNum = document.getElementById('idInput').value.trim();
+  const errorDiv = document.getElementById('errorMsg');
+  const resultDiv = document.getElementById('result');
+  const form = document.getElementById('verifyForm');
+
+  errorDiv.innerHTML = '';
+
+  if (name.length < 1) {
+    errorDiv.innerHTML = '请输入姓名！';
+    return;
+  }
+  if (!isValidChineseID(idNum)) {
+    errorDiv.innerHTML = '身份证号过姓名错误！<br>（长度、数字或校验码错误，请参考上方示例）';
+    return;
+  }
+
+  // 通过校验 → 进入核验流程
+  form.style.display = 'none';
+  resultDiv.innerHTML = '🔍 正在公安系统核验身份，请稍候...<br><br>（请勿关闭页面）';
+
+  setTimeout(() => {
+    resultDiv.innerHTML = `🎉 核验通过！<br><br>恭喜 <b>${name}</b>（身份证号：${idNum}）<br>您已100%中选！获得：<span style="color:#c00;">7.62×36mm 全钢芯破甲弹 × 1 枚（实物邮寄）</span><br>公安干警将于3日内上门送达。<br>感谢您支持国家库存优化！`;
+
+    setTimeout(() => {
+      resultDiv.innerHTML += `<br><br><span style="color:#c00;font-weight:bold;">⚠️ 重要提醒：</span><br>根据《枪支管理法》第41条，私藏军用弹药可判三年以下有期徒刑。<br>请务必签收快递，拒收视为销毁证据。<br>—— 三部门联合提示`;
+      
+      setTimeout(() => {
+        document.getElementById('startBtn').innerText = "重新参与抽选（可反复领取）";
+        document.getElementById('startBtn').style.display = 'block';
+      }, 3500);
+    }, 2800);
+  }, 3200);
+}
+</script>
+
+</body>
+</html>
